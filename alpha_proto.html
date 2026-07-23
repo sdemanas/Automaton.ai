@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voice Interface Prototype</title>
+  <style>
+    /* Basic visual indicators */
+    #engine-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: gray;
+    }
+    #engine-dot.live {
+      background-color: #22c55e;
+    }
+    #talk {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div>
+    <span id="engine-dot"></span>
+    <span id="engine-txt">initializing...</span>
+  </div>
+
+  <br>
+
+  <button id="talk">Hold to talk</button>
+  
+  <p><strong>Heard:</strong> <span id="heard"></span></p>
+  <textarea id="textIn" placeholder="Transcript will appear here..."></textarea>
+  
+  <div id="plan"></div>
+  <div id="gate"></div>
+
+  <!-- Place script tag at the bottom of the body -->
+  <script src="chrome_proto.js"></script>
+</body>
+</html>
