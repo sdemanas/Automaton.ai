@@ -8,27 +8,37 @@ const plan = document.getElementById('plan');
 const gate = document.getElementById('gate');
 
 let rec = null;
-let listening = false;
+// 'idle' | 'listening' | 'stopping'. Tracks the real async lifecycle of the
+// recognition session instead of a plain boolean, so a fast tap can't call
+// start() again before the previous session has actually torn down — that
+// race is what makes Chrome misreport a fresh mic prompt (onerror 'not-allowed')
+// even though permission was already granted.
+let state = 'idle';
+let restartRequested = false;
 
-// Functional placeholders for pipeline
 function listen() {
-  if (rec && !listening) {
+  if (!rec) return;
+  if (state === 'idle') {
     try {
       rec.start();
-      listening = true;
+      state = 'listening';
       talk.textContent = 'Listening...';
     } catch (err) {
       console.warn('Recognition start error:', err);
     }
+  } else if (state === 'stopping') {
+    // Button pressed again before the previous session finished closing;
+    // start it once onend confirms the mic is actually free.
+    restartRequested = true;
   }
 }
 
 function stopTalk() {
-  if (rec && listening) {
-    rec.stop();
-    listening = false;
-    talk.textContent = 'Hold to talk';
-  }
+  if (!rec || state !== 'listening') return;
+  state = 'stopping';
+  restartRequested = false;
+  rec.stop();
+  talk.textContent = 'Hold to talk';
 }
 
 function parse(text) {
@@ -81,8 +91,12 @@ if (SR) {
   };
 
   rec.onend = () => {
-    listening = false;
+    state = 'idle';
     talk.textContent = 'Hold to talk';
+    if (restartRequested) {
+      restartRequested = false;
+      listen();
+    }
   };
 
   // Push-to-Talk Event Listeners (Mouse & Touch)
