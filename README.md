@@ -10,3 +10,10 @@ Voice Controlled Script Runner &amp; Automation Agent
 - [ ] Send the commands to a parsing engine 
 - [ ] Connect an agent to the command to the refined commands
 - [ ] Execute in a sandbox
+
+- Starting off - 23.July.2026
+    - Prototype using websearch kit googlchrome
+    - Goal: Document, implement step-process.
+
+- Beta (TBD)
+    -  Functional prototype for beta testing
